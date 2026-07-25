@@ -1,0 +1,187 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  PATIENT
+  PROVIDER
+  ADMIN
+}
+
+enum ProviderStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+enum OrderStatus {
+  PROCESSING
+  SHIPPED
+  DELIVERED
+  CANCELLED
+}
+
+enum AppointmentStatus {
+  SCHEDULED
+  COMPLETED
+  CANCELLED
+}
+
+enum MessageSender {
+  PATIENT
+  PROVIDER
+}
+
+model User {
+  id             String          @id @default(uuid())
+  email          String          @unique
+  passwordHash   String
+  name           String
+  role           Role            @default(PATIENT)
+  providerStatus ProviderStatus?
+  createdAt      DateTime        @default(now())
+  updatedAt      DateTime        @updatedAt
+
+  orders                 Order[]               @relation("UserOrders")
+  placedOrders           Order[]               @relation("ProviderPlacedOrders")
+  applications           ProviderApplication[]
+  appointmentsAsPatient  Appointment[]         @relation("PatientAppointments")
+  appointmentsAsProvider Appointment[]         @relation("ProviderAppointments")
+  threadsAsProvider      Thread[]              @relation("ProviderThreads")
+
+  @@map("users")
+}
+
+model Category {
+  id          String    @id @default(uuid())
+  slug        String    @unique
+  name        String
+  description String?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+  products    Product[]
+
+  @@map("categories")
+}
+
+model Product {
+  id            String      @id @default(uuid())
+  slug          String      @unique
+  name          String
+  categoryId    String
+  categoryLabel String
+  price         Float
+  sku           String      @unique
+  summary       String
+  description   String
+  specs         Json        @default("[]")
+  inStock       Boolean     @default(true)
+  imageUrl      String?
+  createdAt     DateTime    @default(now())
+  updatedAt     DateTime    @updatedAt
+  category      Category    @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+  orderItems    OrderItem[]
+
+  @@map("products")
+}
+
+model Order {
+  id                 String      @id @default(uuid())
+  userId             String?
+  email              String
+  total              Float
+  status             OrderStatus @default(PROCESSING)
+  placedByProviderId String?
+  createdAt          DateTime    @default(now())
+  updatedAt          DateTime    @updatedAt
+
+  user             User?       @relation("UserOrders", fields: [userId], references: [id], onDelete: SetNull)
+  placedByProvider User?       @relation("ProviderPlacedOrders", fields: [placedByProviderId], references: [id], onDelete: SetNull)
+  items            OrderItem[]
+
+  @@map("orders")
+}
+
+model OrderItem {
+  id          String   @id @default(uuid())
+  orderId     String
+  productId   String?
+  quantity    Int
+  unitPrice   Float
+  productName String
+  order       Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  product     Product? @relation(fields: [productId], references: [id], onDelete: SetNull)
+
+  @@map("order_items")
+}
+
+model ProviderApplication {
+  id          String         @id @default(uuid())
+  userId      String?
+  name        String
+  email       String
+  license     String
+  specialty   String
+  documents   Json           @default("[]")
+  status      ProviderStatus @default(PENDING)
+  notes       String?
+  submittedAt DateTime       @default(now())
+  updatedAt   DateTime       @updatedAt
+
+  user User? @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  @@map("provider_applications")
+}
+
+model Appointment {
+  id           String            @id @default(uuid())
+  patientId    String?
+  providerId   String?
+  patientName  String
+  patientEmail String
+  date         DateTime
+  timeSlot     String
+  reason       String
+  status       AppointmentStatus @default(SCHEDULED)
+  createdAt    DateTime          @default(now())
+  updatedAt    DateTime          @updatedAt
+
+  patient  User? @relation("PatientAppointments", fields: [patientId], references: [id], onDelete: SetNull)
+  provider User? @relation("ProviderAppointments", fields: [providerId], references: [id], onDelete: SetNull)
+
+  @@map("appointments")
+}
+
+model Thread {
+  id           String    @id @default(uuid())
+  patientEmail String
+  patientName  String
+  providerId   String?
+  providerName String
+  subject      String
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+
+  provider User?     @relation("ProviderThreads", fields: [providerId], references: [id], onDelete: SetNull)
+  messages Message[]
+
+  @@map("threads")
+}
+
+model Message {
+  id        String        @id @default(uuid())
+  threadId  String
+  from      MessageSender
+  authorName String
+  body      String
+  createdAt DateTime      @default(now())
+
+  thread Thread @relation(fields: [threadId], references: [id], onDelete: Cascade)
+
+  @@map("messages")
+}
