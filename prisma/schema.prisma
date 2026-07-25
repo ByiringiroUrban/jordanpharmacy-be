@@ -80,6 +80,7 @@ model Product {
   summary       String
   description   String
   specs         Json        @default("[]")
+  images        Json        @default("[]")
   inStock       Boolean     @default(true)
   imageUrl      String?
   createdAt     DateTime    @default(now())

@@ -6,17 +6,19 @@ export const productSpecSchema = z.object({
 });
 
 export const createProductSchema = z.object({
-  slug: z.string().min(2),
-  name: z.string().min(2),
-  categoryId: z.string().uuid('Invalid Category ID'),
-  categoryLabel: z.string().min(2),
-  price: z.number().positive('Price must be greater than zero'),
-  sku: z.string().min(2),
-  summary: z.string(),
-  description: z.string(),
+  slug: z.string().min(1),
+  name: z.string().min(1),
+  category: z.string().optional(),
+  categoryId: z.string().optional(),
+  categoryLabel: z.string().optional(),
+  price: z.number().nonnegative('Price must be a positive number'),
+  sku: z.string().min(1),
+  summary: z.string().optional().default(''),
+  description: z.string().optional().default(''),
   specs: z.array(productSpecSchema).optional().default([]),
+  images: z.array(z.string()).optional().default([]),
   inStock: z.boolean().optional().default(true),
-  imageUrl: z.string().optional(),
+  imageUrl: z.string().nullable().optional(),
 });
 
 export const updateProductSchema = createProductSchema.partial();

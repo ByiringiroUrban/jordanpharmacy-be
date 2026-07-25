@@ -1,8 +1,11 @@
 import { Router } from 'express';
-import { getCategories } from '../controllers/product.controller';
+import { getCategories, createCategory, updateCategory, deleteCategory } from '../controllers/product.controller';
 
 const router = Router();
 
 router.get('/', getCategories);
+router.post('/', createCategory);
+router.put('/:id', updateCategory);
+router.delete('/:id', deleteCategory);
 
 export default router;
