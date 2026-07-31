@@ -73,6 +73,8 @@ export async function getProducts(req: Request, res: Response, next: NextFunctio
           description: p.description,
           specs: p.specs,
           images: imageList,
+          sizes: p.sizes || [],
+          colors: p.colors || [],
           inStock: p.inStock,
           imageUrl: imageList[0] || p.imageUrl || null,
         };
@@ -116,6 +118,8 @@ export async function getProductBySlug(req: Request, res: Response, next: NextFu
       description: product.description,
       specs: product.specs,
       images: imageList,
+      sizes: p.sizes || [],
+      colors: p.colors || [],
       inStock: product.inStock,
       imageUrl: imageList[0] || product.imageUrl || null,
     });
@@ -257,6 +261,8 @@ export async function createProduct(req: Request, res: Response, next: NextFunct
       description: createdProduct.description,
       specs: createdProduct.specs,
       images: imageList,
+      sizes: (createdProduct as any).sizes || [],
+      colors: (createdProduct as any).colors || [],
       inStock: createdProduct.inStock,
       imageUrl: imageList[0] || createdProduct.imageUrl || null,
     });

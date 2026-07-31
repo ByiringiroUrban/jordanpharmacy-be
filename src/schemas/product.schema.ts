@@ -17,6 +17,8 @@ export const createProductSchema = z.object({
   description: z.string().optional().default(''),
   specs: z.array(productSpecSchema).optional().default([]),
   images: z.array(z.string()).optional().default([]),
+  sizes: z.array(z.string()).optional().default([]),
+  colors: z.array(z.string()).optional().default([]),
   inStock: z.boolean().optional().default(true),
   imageUrl: z.string().nullable().optional(),
 });

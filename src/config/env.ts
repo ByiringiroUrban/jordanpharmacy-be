@@ -11,6 +11,10 @@ const envSchema = z.object({
   JWT_SECRET: z.string().default('jordan_pharmacy_super_secret_jwt_key_2026'),
   JWT_EXPIRES_IN: z.string().default('7d'),
   CORS_ORIGIN: z.string().default('http://localhost:5173,http://localhost:3000'),
+  CLOUDINARY_CLOUD_NAME: z.string().default('dyp92boyd'),
+  CLOUDINARY_API_KEY: z.string().default('233967285136612'),
+  CLOUDINARY_API_SECRET: z.string().default('Y5LU67RZs7OXev5SiRwDyIx1Su0'),
+  CLOUDINARY_FOLDER: z.string().default('jordan_pharmacy'),
 });
 
 const _env = envSchema.safeParse(process.env);
